@@ -1147,6 +1147,7 @@ export default function BoxPage() {
             ) : (
               posts.map((p) => (
                 <article
+                  id={`post-${p.id}`}
                   key={p.id}
                   className={`post ${p.display_id === displayId ? 'is-mine' : ''} ${swipedPost === p.id ? 'swiped' : ''}`}
                   onTouchStart={(e) => onTouchStart(e, p.id)}
@@ -1216,6 +1217,14 @@ export default function BoxPage() {
                         <div className="replies-area open">
                           {(replies[p.id] || []).map((r) => (
                             <div key={r.id} className={`reply ${r.display_id === displayId ? 'is-mine' : ''}`}>
+                              {/* Quoted parent */}
+                              <div
+                                style={{ fontSize: 10, color: 'var(--muted)', opacity: .6, marginBottom: 4, cursor: 'pointer', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: '100%' }}
+                                onClick={() => { document.getElementById('post-' + p.id)?.scrollIntoView({ behavior: 'smooth' }); }}
+                              >
+                                <i className="fa-solid fa-reply" style={{ fontSize: 8, marginRight: 4 }} />
+                                {p.content.substring(0, 20)}{p.content.length > 20 ? '…' : ''}
+                              </div>
                               <div className="reply-meta">
                                 <span className="post-uid">{r.display_id}</span>
                                 <span className="post-time">{timeAgo(r.created_at)}</span>
