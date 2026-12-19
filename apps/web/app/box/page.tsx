@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, useCallback, useMemo } from 'react';
+import { useEffect, useState, useCallback, useMemo, useRef } from 'react';
 import { createClient } from '@/lib/supabase-client';
 
 // ── Types ──────────────────────────────────────────────────────────────────
@@ -128,7 +128,13 @@ export default function BoxPage() {
 
   // ── Auth ─────────────────────────────────────────────────────────────────
   useEffect(() => {
-    if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/sw.js').then((reg) => {
+        if ('PushManager' in window && isLoggedIn) {
+          reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: undefined }).catch(() => {});
+        }
+      }).catch(() => {});
+    }
     window.addEventListener('beforeinstallprompt', (e: any) => { e.preventDefault(); setInstallPrompt(e); });
     fetch('/api/auth/me', { credentials: 'include' })
       .then((r) => r.json())
@@ -209,6 +215,10 @@ export default function BoxPage() {
 
   const [signingIn, setSigningIn] = useState(false);
   const [installPrompt, setInstallPrompt] = useState<any>(null);
+  const [swipedPost, setSwipedPost] = useState<string | null>(null);
+  const [holdMenuPost, setHoldMenuPost] = useState<string | null>(null);
+  const swipeStart = useRef<{ x: number; id: string } | null>(null);
+  const holdTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [favorites, setFavorites] = useState<string[]>([]);
   const [recentTopics, setRecentTopics] = useState<string[]>([]);
   const handleGoogleSignIn = async () => {
@@ -349,6 +359,25 @@ export default function BoxPage() {
     setInviteToken('');
     setUnlockedBoxes((prev) => new Set([...prev, boxName]));
     navigateToTopic(boxName);
+  };
+
+  // ── Gesture handlers ─────────────────────────────────────────────────────
+  const onTouchStart = (e: React.TouchEvent, postId: string) => {
+    swipeStart.current = { x: e.touches[0].clientX, id: postId };
+    holdTimer.current = setTimeout(() => setHoldMenuPost(postId), 500);
+  };
+  const onTouchMove = (e: React.TouchEvent, postId: string) => {
+    if (!swipeStart.current || swipeStart.current.id !== postId) return;
+    const dx = e.touches[0].clientX - swipeStart.current.x;
+    if (dx > 80) {
+      setSwipedPost(postId);
+      swipeStart.current = null;
+      if (holdTimer.current) clearTimeout(holdTimer.current);
+    }
+  };
+  const onTouchEnd = () => {
+    swipeStart.current = null;
+    if (holdTimer.current) clearTimeout(holdTimer.current);
   };
 
   // ── My Boxes ─────────────────────────────────────────────────────────────
@@ -989,7 +1018,7 @@ export default function BoxPage() {
                   <div className="post-inner">
                     <div className="post-avatar">{p.display_id.slice(-2).toUpperCase()}</div>
                     <div className="post-content">
-                      <div className="post-topic-line"><span className="post-topic">#{p.topic}</span></div>
+                      
                       <div className="post-meta">
                         <span className="post-uid">{p.display_id}</span>
                         <span className="post-time">{timeAgo(p.created_at)}</span>
@@ -1117,7 +1146,16 @@ export default function BoxPage() {
               </div>
             ) : (
               posts.map((p) => (
-                <article key={p.id} className={`post ${p.display_id === displayId ? 'is-mine' : ''}`}>
+                <article
+                  key={p.id}
+                  className={`post ${p.display_id === displayId ? 'is-mine' : ''} ${swipedPost === p.id ? 'swiped' : ''}`}
+                  onTouchStart={(e) => onTouchStart(e, p.id)}
+                  onTouchMove={(e) => onTouchMove(e, p.id)}
+                  onTouchEnd={onTouchEnd}
+                  onMouseDown={() => { holdTimer.current = setTimeout(() => setHoldMenuPost(p.id), 500); }}
+                  onMouseUp={() => { if (holdTimer.current) clearTimeout(holdTimer.current); }}
+                  onMouseLeave={() => { if (holdTimer.current) clearTimeout(holdTimer.current); }}
+                >
                   <div className="post-inner">
                     <div className={`post-avatar ${p.display_id === displayId ? 'mine' : ''}`}>
                       {p.display_id.slice(-2).toUpperCase()}
@@ -1140,6 +1178,38 @@ export default function BoxPage() {
                       <div className="post-footer">
                         <span style={{ fontSize: 10, color: 'var(--muted)', marginLeft: 'auto' }}>{replies[p.id]?.length ?? p.reply_count ?? 0} replies</span>
                       </div>
+
+                      {/* Hold menu */}
+                      {holdMenuPost === p.id && (
+                        <div className="hold-menu" onClick={() => setHoldMenuPost(null)}>
+                          {p.display_id === displayId && (
+                            <button className="hold-menu-item danger" onClick={() => {
+                              fetch('/api/delete-post', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ post_id: parseInt(p.id) }) });
+                              setPosts(prev => prev.filter(x => x.id !== p.id));
+                              setHoldMenuPost(null);
+                            }}>Delete</button>
+                          )}
+                          <button className="hold-menu-item" onClick={() => { setSwipedPost(p.id); setHoldMenuPost(null); }}>Reply</button>
+                        </div>
+                      )}
+
+                      {/* Swipe reply input */}
+                      {swipedPost === p.id && (
+                        <div className="reply-input-row" style={{ marginTop: 8 }}>
+                          <input
+                            type="text" className="finput" placeholder="Reply…"
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter' && (e.target as HTMLInputElement).value.trim()) {
+                                handleSubmitReply(p.id);
+                                setSwipedPost(null);
+                              }
+                            }}
+                          />
+                          <button className="overlay-send-btn" onClick={() => { handleSubmitReply(p.id); setSwipedPost(null); }}>
+                            <i className="fa-solid fa-reply" />
+                          </button>
+                        </div>
+                      )}
 
                       {/* Inline replies */}
                       {expandedPostId === p.id && (

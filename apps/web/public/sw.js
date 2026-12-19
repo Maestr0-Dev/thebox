@@ -1,4 +1,4 @@
-const CACHE = 'boxit-v1';
+const CACHE = 'boxit-v2';
 const ASSETS = ['/box', '/logo-light.png', '/logo-dark.png', '/favicon.png'];
 
 self.addEventListener('install', (e) => {
@@ -22,5 +22,15 @@ self.addEventListener('fetch', (e) => {
 
 self.addEventListener('push', (e) => {
   const data = e.data?.json() || { title: 'boxit', body: 'New message' };
-  e.waitUntil(self.registration.showNotification(data.title, { body: data.body, icon: '/logo-light.png' }));
+  e.waitUntil(self.registration.showNotification(data.title, {
+    body: data.body,
+    icon: '/logo-light.png',
+    badge: '/logo-light.png',
+    data: { url: data.url || '/box' },
+  }));
+});
+
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close();
+  e.waitUntil(clients.openWindow(e.notification.data?.url || '/box'));
 });
