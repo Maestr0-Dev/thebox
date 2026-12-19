@@ -686,18 +686,7 @@ export default function BoxPage() {
         <div className="logo-block">
           <img src={theme === "dark" ? "/logo-dark.png" : "/logo-light.png"} alt="boxit" style={{ height: 28, transition: "opacity .15s" }} />
         </div>
-        <div className="header-center">
-          <div className="search-wrap">
-            <i className="fa-solid fa-magnifying-glass search-icon" />
-            <input
-              type="text"
-              placeholder="Search…"
-              autoComplete="off"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-            />
-          </div>
-        </div>
+        <div className="header-center" />
         <div className="header-right">
           {!isLoggedIn && (
             <button className="btn-sm" onClick={() => setAuthModalOpen(true)}>IDENTIFY</button>
@@ -1162,9 +1151,6 @@ export default function BoxPage() {
                       {p.display_id.slice(-2).toUpperCase()}
                     </div>
                     <div className="post-content">
-                      <div className="post-topic-line">
-                        <span className="post-topic" onClick={() => navigateToTopic(p.topic)}>#{p.topic}</span>
-                      </div>
                       <div className="post-meta">
                         <span className="post-uid">{p.display_id}</span>
                         <span className="post-time">{timeAgo(p.created_at)}</span>
