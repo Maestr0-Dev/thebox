@@ -1,0 +1,13 @@
+{
+  "name": "thebox-core",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "lint": "eslint . --ext .ts",
+    "format": "prettier --write ."
+  },
+  "dependencies": {
+    "argon2": "^0.45.2"
+  }
+}

@@ -1,0 +1,49 @@
+﻿## Error Type
+Console Error
+
+## Error Message
+In HTML, text nodes cannot be a child of <head>.
+This will cause a hydration error.
+
+  ...
+    <HotReload globalError={[...]} webSocket={WebSocket} staticIndicatorState={{pathname:null, ...}}>
+      <AppDevOverlayErrorBoundary globalError={[...]}>
+        <ReplaySsrOnlyErrors>
+        <DevRootHTTPAccessFallbackBoundary>
+          <HTTPAccessFallbackBoundary notFound={<NotAllowedRootHTTPFallbackError>}>
+            <HTTPAccessFallbackErrorBoundary pathname="/box" notFound={<NotAllowedRootHTTPFallbackError>} ...>
+              <RedirectBoundary>
+                <RedirectErrorBoundary router={{...}}>
+                  <Head>
+                  <__next_root_layout_boundary__>
+                    <SegmentViewNode type="layout" pagePath="layout.tsx">
+                      <SegmentTrieNode>
+                      <link>
+                      <script>
+                      <RootLayout>
+                        <html lang="en" data-theme="light">
+>                         <head>
+                            <meta>
+                            <meta>
+                            <link>
+                            <link>
+>                           {"`n        "}
+                            ...
+                          ...
+                  ...
+
+
+
+    at head (<anonymous>:null:null)
+    at RootLayout (app\layout.tsx:30:7)
+
+## Code Frame
+  28 |   return (
+  29 |     <html lang="en" data-theme="light">
+> 30 |       <head>
+     |       ^
+  31 |         <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+  32 |         <meta name="theme-color" content="#f8f9fb" />
+  33 |         <link rel="icon" type="image/png" href="/favicon.png" id="favicon" />
+
+Next.js version: 16.4.6 (Turbopack)

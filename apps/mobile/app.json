@@ -1,0 +1,31 @@
+﻿{
+  "expo": {
+    "name": "TheBox",
+    "slug": "thebox",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userContexts": ["android", "ios"],
+    "splash": {
+      "image": "./assets/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#0a0a0f"
+    },
+    "assetBundlePatterns": ["**/*"],
+    "plugins": [
+      ["expo-camera", {}],
+      ["expo-image-picker", {}]
+    ],
+    "updates": {
+      "fallbackToCacheTimeout": 0,
+      "channels": {
+        "development": "dev",
+        "preview": "preview",
+        "production": "default"
+      }
+    },
+    "runtimeVersion": {
+      "policy": "nativeVersion"
+    }
+  }
+}

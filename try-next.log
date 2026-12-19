@@ -1,0 +1,18 @@
+﻿node.exe : [eval]:1
+Au caractère Ligne:1 : 51
++ ... 00\thebox"; & "C:\node.exe" -e "process.chdir('thebox'); require('./n ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ([eval]:1:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+process.chdir('thebox'); require('./node_modules/next/dist/bin/next.js') --dev
+                                                                           ^^^
+Expected ';', '}' or <eof>
+
+SyntaxError: Unexpected identifier 'dev'
+    at makeContextifyScript (node:internal/vm:194:14)
+    at compileScript (node:internal/process/execution:388:10)
+    at evalTypeScript (node:internal/process/execution:260:22)
+    at node:internal/main/eval_string:71:3
+
+Node.js v24.12.0

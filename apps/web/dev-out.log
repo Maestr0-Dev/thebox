@@ -1,0 +1,36 @@
+▲ Next.js 16.4.6 (Turbopack)
+- Local:         http://localhost:3000
+- Network:       http://192.168.137.1:3000
+- Environments: .env
+✓ Ready in 3.0s
+✓ Running next.config.mjs took 195ms
+
+○ Compiling /box ...
+ GET /box 200 in 7.0s (next.js: 5.0s, proxy.ts: 16ms, application-code: 1980ms)
+ GET /box 200 in 503ms (next.js: 292ms, proxy.ts: 24ms, application-code: 187ms)
+○ Compiling /auth/signin ...
+ GET /auth/signin? 200 in 5.5s (next.js: 4.9s, proxy.ts: 23ms, application-code: 610ms)
+✓ Finished writing to filesystem cache in 10.7s
+ GET /box 200 in 612ms (next.js: 168ms, proxy.ts: 21ms, application-code: 423ms)
+✓ Finished writing to filesystem cache in 15.5s
+○ Compiling /api/get-topics ...
+ GET /api/get-overview-posts 500 in 7.2s (next.js: 84ms, proxy.ts: 39ms, application-code: 7.1s)
+ GET /api/get-topics 500 in 28.2s (next.js: 19.5s, proxy.ts: 13ms, application-code: 8.7s)
+ GET /api/get-overview-posts 500 in 28.2s (next.js: 20.1s, proxy.ts: 13ms, application-code: 8.1s)
+ GET /api/get-topics 500 in 7.8s (next.js: 102ms, proxy.ts: 55ms, application-code: 7.7s)
+ GET /box 200 in 483ms (next.js: 128ms, proxy.ts: 53ms, application-code: 302ms)
+ GET /api/get-topics 500 in 1699ms (next.js: 244ms, proxy.ts: 26ms, application-code: 1430ms)
+ GET /api/get-overview-posts 500 in 1972ms (next.js: 296ms, proxy.ts: 39ms, application-code: 1637ms)
+ GET /api/get-topics 500 in 569ms (next.js: 23ms, proxy.ts: 10ms, application-code: 536ms)
+ GET /box 200 in 167ms (next.js: 24ms, proxy.ts: 11ms, application-code: 132ms)
+ GET /api/get-overview-posts 500 in 831ms (next.js: 27ms, proxy.ts: 14ms, application-code: 790ms)
+ GET /box 200 in 151ms (next.js: 23ms, proxy.ts: 12ms, application-code: 116ms)
+ GET /api/get-topics 500 in 3.3s (next.js: 60ms, proxy.ts: 8ms, application-code: 3.2s)
+✓ Compiled in 307ms
+✓ Compiled in 170ms
+ GET /box 200 in 2.2s (next.js: 1028ms, proxy.ts: 16ms, application-code: 1187ms)
+ GET /api/get-topics 500 in 11.7s (next.js: 881ms, proxy.ts: 68ms, application-code: 10.7s)
+ GET /api/get-topics 500 in 649ms (next.js: 29ms, proxy.ts: 11ms, application-code: 609ms)
+ GET /api/get-overview-posts 500 in 15.5s (next.js: 1068ms, proxy.ts: 68ms, application-code: 14.4s)
+ GET /api/get-overview-posts 500 in 504ms (next.js: 40ms, proxy.ts: 14ms, application-code: 450ms)
+✓ Compiled in 154ms

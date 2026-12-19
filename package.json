@@ -1,0 +1,23 @@
+﻿{
+  "name": "thebox",
+  "private": true,
+  "workspaces": {
+    "packages": [
+      "packages/types",
+      "packages/validation",
+      "packages/core",
+      "packages/api"
+    ],
+    "projects": [
+      "apps/web",
+      "apps/mobile"
+    ]
+  },
+  "scripts": {
+    "lint": "eslint . --ext .ts,.tsx",
+    "format": "prettier --write .",
+    "test": "vitest run",
+    "db:push": "supabase db push",
+    "db:migrate": "supabase migration list"
+  }
+}

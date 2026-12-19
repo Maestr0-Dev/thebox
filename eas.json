@@ -1,0 +1,59 @@
+{
+  "expo": {
+    "projectId": "thebox-project",
+    "name": "TheBox",
+    "slug": "thebox",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "plugins": [
+      ["expo-camera", { "cameraPermission": "Allow TheBox to access your camera?" }],
+      ["expo-image-picker", { "cameraPermission": "Allow TheBox to access your camera?" }]
+    ],
+    "scheme": "thebox",
+    "android": {
+      "package": "io.thebox.app",
+      "versionCode": 1,
+      "permissions": [
+        "CAMERA_PERMISSION",
+        "READ_EXTERNAL_STORAGE",
+        "WRITE_EXTERNAL_STORAGE"
+      ]
+    },
+    "ios": {
+      "bundleIdentifier": "io.thebox.app",
+      "infoPlist": {
+        "NSCameraUsageDescription": "Allow TheBox to access your camera?",
+        "NSPhotoLibraryUsageDescription": "Allow TheBox to access your photos?"
+      }
+    },
+    "updates": {
+      "fallbackToCacheTimeout": 0,
+      "url": "https://u.expo.dev/v2/update",
+      "channels": {
+        "development": "dev",
+        "preview": "preview",
+        "production": "default"
+      },
+      "automaticUpdates": true,
+      "overlay": true
+    },
+    "channels": {
+      "development": "dev",
+      "preview": "preview",
+      "production": "default"
+    },
+    "runtimeVersion": {
+      "policy": "nativeVersion"
+    },
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#0a0a0f"
+      }
+    }
+  }
+}
