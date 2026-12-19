@@ -1,8 +1,8 @@
 import { NextResponse } from 'next/server';
 import { db } from '@/lib/db';
-import { posts, users, topics } from '@/lib/schema';
+import { posts, users, topics, linkedTopics } from '@/lib/schema';
 import { auth } from '@/lib/auth';
-import { eq, and, ne, desc } from 'drizzle-orm';
+import { eq, and, ne, desc, inArray } from 'drizzle-orm';
 
 export const dynamic = 'force-dynamic';
 
@@ -11,14 +11,25 @@ export async function GET(request: Request) {
     const session = await auth.api.getSession({ headers: request.headers });
     if (!session?.user) return NextResponse.json({ ok: true, data: [] });
 
-    // Get replies to user's posts, grouped by topic
+    // Get user's created boxes
+    const myBoxes = await db.select({ name: topics.name }).from(topics).where(eq(topics.createdBy, session.user.id));
+    const myBoxNames = myBoxes.map(b => b.name);
+
+    // Get user's favorite boxes from linked_topics
+    const linked = await db.select({ topic: linkedTopics.topic }).from(linkedTopics).where(eq(linkedTopics.userId, session.user.id));
+    const favBoxes = linked.map(l => l.topic);
+
+    // Combine: boxes user created or favorited
+    const watchBoxes = [...new Set([...myBoxNames, ...favBoxes])];
+    if (!watchBoxes.length) return NextResponse.json({ ok: true, data: [] });
+
+    // Get replies to user's posts in those boxes (unread = not seen)
     const myPosts = await db.select({ id: posts.id }).from(posts).where(eq(posts.userId, session.user.id));
     const myPostIds = myPosts.map(p => p.id);
     if (!myPostIds.length) return NextResponse.json({ ok: true, data: [] });
 
     const replies = await db
       .select({
-        id: posts.id,
         topic: posts.topic,
         content: posts.content,
         created_at: posts.createdAt,
@@ -28,7 +39,8 @@ export async function GET(request: Request) {
       .leftJoin(users, eq(posts.userId, users.id))
       .where(and(
         ne(posts.userId, session.user.id),
-        eq(posts.isHidden, false)
+        eq(posts.isHidden, false),
+        inArray(posts.topic, watchBoxes)
       ))
       .orderBy(desc(posts.createdAt))
       .limit(50);
@@ -43,9 +55,7 @@ export async function GET(request: Request) {
     const data = Object.entries(byTopic).map(([topic, items]) => ({
       topic,
       count: items.length,
-      latest: items[0]?.content?.substring(0, 80),
-      latest_from: items[0]?.display_id,
-      latest_at: items[0]?.created_at,
+      latest: items[0]?.content?.substring(0, 60),
     }));
 
     return NextResponse.json({ ok: true, data });

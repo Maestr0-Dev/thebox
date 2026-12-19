@@ -332,26 +332,23 @@ export default function BoxPage() {
   };
 
   const handleInviteUnlock = () => {
-    const token = inviteToken.trim();
-    if (!token) { setBoxError('Paste an invite link.'); return; }
+    const raw = inviteToken.trim();
+    if (!raw) { setBoxError('Paste an invite link.'); return; }
     setBoxError('');
-    fetch('/api/unlock-by-invite', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ token }),
-    })
-      .then((res) => res.json())
-      .then((json) => {
-        if (json.ok) {
-          setInviteUnlockOpen(false);
-          setInviteToken('');
-          setUnlockedBoxes((prev) => new Set([...prev, json.data.name]));
-          navigateToTopic(json.data.name);
-        } else {
-          setBoxError(json.error || 'Invalid invite link.');
-        }
-      })
-      .catch(() => setBoxError('Could not connect.'));
+
+    // Extract box name from URL like /join/boxname or just use raw name
+    let boxName = raw;
+    const joinMatch = raw.match(/\/join\/([^\/\?]+)/);
+    if (joinMatch) boxName = decodeURIComponent(joinMatch[1]);
+    boxName = boxName.replace(/[^a-zA-Z0-9_-]/g, '');
+
+    if (!boxName) { setBoxError('Invalid invite link.'); return; }
+
+    // Navigate to the box directly
+    setInviteUnlockOpen(false);
+    setInviteToken('');
+    setUnlockedBoxes((prev) => new Set([...prev, boxName]));
+    navigateToTopic(boxName);
   };
 
   // ── My Boxes ─────────────────────────────────────────────────────────────
@@ -809,7 +806,7 @@ export default function BoxPage() {
                     </div>
                     <div className="ptopic-card-meta">
                       <span style={{ background: 'var(--blue)', color: '#fff', fontSize: 9, padding: '1px 5px', borderRadius: 8 }}>{n.count}</span>
-                      {' '}unread · {n.latest_from}: {n.latest?.substring(0, 40)}…
+                      {' '}unread
                     </div>
                   </div>
                 ))
@@ -1024,7 +1021,7 @@ export default function BoxPage() {
                   <div className="post-inner">
                     <div className="post-avatar mine">{p.display_id.slice(-2).toUpperCase()}</div>
                     <div className="post-content">
-                      <div className="post-topic-line"><span className="post-topic" onClick={() => navigateToTopic(p.topic)}>#{p.topic}</span></div>
+                      
                       <div className="post-meta">
                         <span className="post-uid">{p.display_id}</span>
                         <span className="post-time">{timeAgo(p.created_at)}</span>
@@ -1141,21 +1138,7 @@ export default function BoxPage() {
                         </div>
                       )}
                       <div className="post-footer">
-                        <button
-                          className="pfooter-btn blue"
-                          onClick={(e) => { e.stopPropagation(); toggleReplies(p.id); }}
-                        >
-                          <i className="fa-solid fa-reply" /> {(replies[p.id]?.length ?? p.reply_count ?? 0)}
-                        </button>
-                        <button
-                          className={`pfooter-btn echo-btn ${echoedPosts.has(p.id) ? 'echoed' : ''}`}
-                          onClick={(e) => { e.stopPropagation(); toggleEcho(p.id); }}
-                        >
-                          <i className="fa-solid fa-bolt" /> {p.echo_count}
-                        </button>
-                        <div className="post-menu-wrap">
-                          <button className="dots-btn">•••</button>
-                        </div>
+                        <span style={{ fontSize: 10, color: 'var(--muted)', marginLeft: 'auto' }}>{replies[p.id]?.length ?? p.reply_count ?? 0} replies</span>
                       </div>
 
                       {/* Inline replies */}
@@ -1208,7 +1191,7 @@ export default function BoxPage() {
       {!showDiscovery && (
         <button id="fab" onClick={() => requireAuth() && setPostModalOpen(true)} title="New Post">+</button>
       )}
-      <button id="fab-privacy" title="Guide"><i className="fa-regular fa-map" /></button>
+      
 
       {/* ── Auth Modal ── */}
       {authModalOpen && (
