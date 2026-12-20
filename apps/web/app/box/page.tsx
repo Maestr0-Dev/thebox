@@ -142,6 +142,10 @@ export default function BoxPage() {
         if (json.data?.authenticated) {
           setIsLoggedIn(true);
           setDisplayId(json.data.display_id || null);
+          // Load permanent box access from DB
+          fetch('/api/box-access').then(r => r.json()).then(b => {
+            if (b.data?.length) setUnlockedBoxes(new Set(b.data));
+          }).catch(() => {});
         }
         setIsLoading(false);
       })
@@ -238,11 +242,35 @@ export default function BoxPage() {
     const isPrivate = topicData?.is_private || isActiveData?.is_private || false;
 
     if (isPrivate) {
-      // Logged-in users: check if already unlocked
+      // Logged-in users: check if already unlocked (from DB or session)
       if (isLoggedIn && unlockedBoxes.has(topic)) {
-        // Already unlocked, proceed
+        // Already unlocked
+      } else if (isLoggedIn) {
+        // Check DB for permanent access
+        fetch('/api/box-access')
+          .then(r => r.json())
+          .then(json => {
+            const hasAccess = (json.data || []).includes(topic);
+            if (hasAccess) {
+              setUnlockedBoxes(prev => new Set([...prev, topic]));
+              setActiveTopic(topic);
+              setView('box');
+              setSubPanel(null);
+              closeSidebar();
+            } else {
+              setUnlockBoxName(topic);
+              setUnlockBoxOpen(true);
+              setBoxError('');
+            }
+          })
+          .catch(() => {
+            setUnlockBoxName(topic);
+            setUnlockBoxOpen(true);
+            setBoxError('');
+          });
+        return;
       } else {
-        // Need access key
+        // Logged out: always require key
         setUnlockBoxName(topic);
         setUnlockBoxOpen(true);
         setBoxError('');
@@ -349,7 +377,13 @@ export default function BoxPage() {
           setUnlockBoxName('');
           setUnlockBoxPasskey('');
           setUnlockedBoxes((prev) => new Set([...prev, json.data.name]));
-          // Navigate directly to avoid state timing issue
+          // Save to DB for permanent access
+          fetch('/api/box-access', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ topic: json.data.name }),
+          }).catch(() => {});
+          // Navigate directly
           setActiveTopic(json.data.name);
           setView('box');
           setSubPanel(null);
