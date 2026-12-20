@@ -244,25 +244,15 @@ export default function BoxPage() {
   const openSidebar = () => setSidebarOpen(true);
 
   const navigateToTopic = (topic: string) => {
-    // Check if topic still exists
+    // Check if topic is private and requires access
     const topicData = topics.find(t => t.name === topic);
     const isActiveData = activeTopics.find(t => t.topic === topic);
-    const exists = topicData || isActiveData;
-
-    if (!exists) {
-      // Topic was deleted
-      setDeletedBox(topic);
-      return;
-    }
-
     const isPrivate = topicData?.is_private || isActiveData?.is_private || false;
 
     if (isPrivate) {
-      // Logged-in users: check if already unlocked (from DB or session)
       if (isLoggedIn && unlockedBoxes.has(topic)) {
         // Already unlocked
       } else if (isLoggedIn) {
-        // Check DB for permanent access
         fetch('/api/box-access')
           .then(r => r.json())
           .then(json => {
@@ -286,7 +276,6 @@ export default function BoxPage() {
           });
         return;
       } else {
-        // Logged out: always require key
         setUnlockBoxName(topic);
         setUnlockBoxOpen(true);
         setBoxError('');
@@ -368,7 +357,8 @@ export default function BoxPage() {
           setNewBoxName('');
           setNewBoxPasskey('');
           setUnlockedBoxes((prev) => new Set([...prev, json.data.name]));
-          // Show success modal with invite link
+          // Add to topics state immediately
+          setTopics(prev => [...prev, { name: json.data.name, is_private: isPrivateBox, post_count: 0 }]);
           setCreatedBoxData({ name: json.data.name, invite_token: json.data.invite_token });
           loadTopics();
           loadActiveTopics();
