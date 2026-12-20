@@ -31,9 +31,9 @@ export async function POST(request: Request) {
       createdBy: session.user.id,
       inviteToken: randomBytes(32).toString('hex'),
       inviteGeneratedAt: new Date(),
-    }).returning({ name: topics.name });
+    }).returning({ name: topics.name, inviteToken: topics.inviteToken });
 
-    return NextResponse.json({ ok: true, data: { name: result[0].name } });
+    return NextResponse.json({ ok: true, data: { name: result[0].name, invite_token: result[0].inviteToken } });
   } catch (error: any) {
     return NextResponse.json({ ok: false, error: error.message }, { status: 500 });
   }

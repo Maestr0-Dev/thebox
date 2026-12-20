@@ -35,3 +35,16 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: false, error: error.message }, { status: 500 });
   }
 }
+
+export async function DELETE(request: Request) {
+  try {
+    const session = await auth.api.getSession({ headers: request.headers });
+    if (!session?.user) return NextResponse.json({ ok: false, error: 'Not authenticated' }, { status: 401 });
+    const { topic } = await request.json();
+    if (!topic) return NextResponse.json({ ok: false, error: 'topic required' }, { status: 400 });
+    await db.delete(posts).where(eq(posts.topic, topic));
+    return NextResponse.json({ ok: true });
+  } catch (e: any) {
+    return NextResponse.json({ ok: false, error: e.message }, { status: 500 });
+  }
+}

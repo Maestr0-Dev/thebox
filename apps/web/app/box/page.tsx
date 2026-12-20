@@ -221,6 +221,8 @@ export default function BoxPage() {
   const [installPrompt, setInstallPrompt] = useState<any>(null);
   const [menuPost, setMenuPost] = useState<string | null>(null);
   const [swipedPost, setSwipedPost] = useState<string | null>(null);
+  const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
+  const [createdBoxData, setCreatedBoxData] = useState<any>(null);
   const [favorites, setFavorites] = useState<string[]>([]);
   const [recentTopics, setRecentTopics] = useState<string[]>([]);
   const handleGoogleSignIn = async () => {
@@ -352,7 +354,8 @@ export default function BoxPage() {
           setNewBoxName('');
           setNewBoxPasskey('');
           setUnlockedBoxes((prev) => new Set([...prev, json.data.name]));
-          navigateToTopic(json.data.name);
+          // Show success modal with invite link
+          setCreatedBoxData({ name: json.data.name, invite_token: json.data.invite_token });
           loadTopics();
           loadActiveTopics();
         } else {
@@ -462,6 +465,38 @@ export default function BoxPage() {
         if (action === 'delete') setBoxSettings(null);
       }
     } catch {}
+  };
+
+  const confirmDeleteBox = async () => {
+    const name = confirmDelete;
+    if (!name) return;
+    try {
+      // Delete all posts in the box
+      await fetch('/api/posts', {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ topic: name }),
+      });
+      // Delete the box
+      const res = await fetch('/api/manage-box', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'delete', name }),
+      });
+      const json = await res.json();
+      if (json.ok) {
+        // Remove from recent, unlocked, favorites
+        setRecentTopics(prev => prev.filter(t => t !== name));
+        setUnlockedBoxes(prev => { const n = new Set(prev); n.delete(name); return n; });
+        setFavorites(prev => prev.filter(t => t !== name));
+        loadMyBoxes();
+        loadTopics();
+        loadActiveTopics();
+        if (activeTopic === name) navigateToDiscovery();
+      }
+    } catch {}
+    setConfirmDelete(null);
+    setBoxSettings(null);
   };
 
   // ── Notifications ────────────────────────────────────────────────────────
@@ -1489,44 +1524,84 @@ export default function BoxPage() {
         </div>
       )}
       {/* ── Box Settings Modal ── */}
-      {boxSettings && (
+      {boxSettings && !confirmDelete && (
         <div className="modal-bg open" onClick={() => setBoxSettings(null)}>
           <div className="modal" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 360 }}>
             <button className="modal-close" onClick={() => setBoxSettings(null)}>×</button>
             <div className="modal-title">#{boxSettings}</div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-              <button className="ptopic-action-btn" style={{ padding: 10, fontSize: 11 }} onClick={() => { manageBox('toggle_private', boxSettings); setBoxSettings(null); }}>
-                <i className="fa-solid fa-lock" /> Make {myBoxes.find(b => b.name === boxSettings)?.is_private ? 'Public' : 'Private'}
-              </button>
               <button className="ptopic-action-btn" style={{ padding: 10, fontSize: 11 }} onClick={() => {
                 const link = myBoxes.find(b => b.name === boxSettings)?.invite_token;
-                if (link) navigator.clipboard.writeText(window.location.origin + '/join/' + boxSettings);
+                if (link) navigator.clipboard.writeText(window.location.origin + '/join/' + link.substring(0, 16));
                 setBoxSettings(null);
               }}>
-                <i className="fa-solid fa-copy" /> Copy Access Link
+                <i className="fa-solid fa-copy" /> Copy Invite Link
               </button>
               <div style={{ display: 'flex', gap: 6 }}>
-                <input
-                  className="finput"
-                  type="password"
-                  placeholder="new access key…"
-                  value={newPasskey}
-                  onChange={(e) => setNewPasskey(e.target.value)}
-                  style={{ flex: 1, fontSize: 11, padding: '8px 10px' }}
-                />
+                <input className="finput" type="password" placeholder="new access key…" value={newPasskey} onChange={(e) => setNewPasskey(e.target.value)} style={{ flex: 1, fontSize: 11, padding: '8px 10px' }} />
                 <button className="ptopic-action-btn" style={{ padding: '8px 12px' }} onClick={() => {
-                  if (newPasskey.length >= 4) {
-                    manageBox('change_passkey', boxSettings, { passkey: newPasskey });
-                    setNewPasskey('');
-                    setBoxSettings(null);
-                  }
-                }}>
-                  Save
-                </button>
+                  if (newPasskey.length >= 4) { manageBox('change_passkey', boxSettings, { passkey: newPasskey }); setNewPasskey(''); setBoxSettings(null); }
+                }}>Save</button>
               </div>
-              <button className="ptopic-action-btn danger" style={{ padding: 10, fontSize: 11, color: 'var(--danger)', borderColor: 'var(--danger)' }} onClick={() => manageBox('delete', boxSettings)}>
+              <button className="ptopic-action-btn danger" style={{ padding: 10, fontSize: 11, color: 'var(--danger)', borderColor: 'var(--danger)' }} onClick={() => setConfirmDelete(boxSettings)}>
                 <i className="fa-solid fa-trash" /> Delete Box
               </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ── Delete Confirmation Modal ── */}
+      {confirmDelete && (
+        <div className="modal-bg open" onClick={() => setConfirmDelete(null)}>
+          <div className="modal" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 380 }}>
+            <div className="modal-title" style={{ color: 'var(--danger)' }}>DELETE BOX</div>
+            <div style={{ fontSize: 12, color: 'var(--text2)', lineHeight: 1.8, marginBottom: 20 }}>
+              Are you sure you want to delete <strong>#{confirmDelete}</strong>?
+              <br /><br />
+              This will <strong>permanently delete</strong>:
+              <ul style={{ marginTop: 8, paddingLeft: 20 }}>
+                <li>The box itself</li>
+                <li>All messages in the box</li>
+                <li>All replies</li>
+              </ul>
+              <strong>This action cannot be undone.</strong>
+            </div>
+            <div style={{ display: 'flex', gap: 8 }}>
+              <button className="btn-primary" style={{ background: 'var(--danger)', marginTop: 0 }} onClick={confirmDeleteBox}>
+                YES, DELETE
+              </button>
+              <button className="btn-primary" style={{ background: 'var(--border2)', color: 'var(--text)', marginTop: 0 }} onClick={() => setConfirmDelete(null)}>
+                CANCEL
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ── Box Created Success Modal ── */}
+      {createdBoxData && (
+        <div className="modal-bg open" onClick={() => setCreatedBoxData(null)}>
+          <div className="modal" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 400 }}>
+            <button className="modal-close" onClick={() => setCreatedBoxData(null)}>×</button>
+            <div style={{ textAlign: 'center', marginBottom: 20 }}>
+              <div style={{ fontSize: 36, marginBottom: 12 }}>🎉</div>
+              <div className="modal-title" style={{ marginBottom: 8 }}>BOX CREATED!</div>
+              <div style={{ fontSize: 12, color: 'var(--text2)', lineHeight: 1.8 }}>
+                Your box <strong>#{createdBoxData.name}</strong> is ready.
+                Share the invite link below to bring people in.
+              </div>
+            </div>
+            <div style={{ background: 'var(--bg)', border: '1px solid var(--border)', borderRadius: 10, padding: '10px 12px', marginBottom: 12, wordBreak: 'break-all', fontSize: 11, color: 'var(--blue)', fontFamily: 'monospace' }}>
+              {window.location.origin}/join/{createdBoxData.invite_token?.substring(0, 16)}
+            </div>
+            <button className="btn-primary" onClick={() => {
+              navigator.clipboard.writeText(window.location.origin + '/join/' + createdBoxData.invite_token?.substring(0, 16));
+            }}>
+              <i className="fa-solid fa-copy" /> COPY LINK
+            </button>
+            <div style={{ fontSize: 10, color: 'var(--muted)', textAlign: 'center', marginTop: 12, lineHeight: 1.6 }}>
+              You can find this link again in the settings of this box in "My Boxes".
             </div>
           </div>
         </div>
