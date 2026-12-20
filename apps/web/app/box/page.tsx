@@ -1266,30 +1266,6 @@ export default function BoxPage() {
                         <span style={{ fontSize: 10, color: 'var(--muted)', marginLeft: 'auto' }}>{replies[p.id]?.length ?? p.reply_count ?? 0} replies</span>
                       </div>
 
-                      {/* 3-dot vertical menu */}
-                      <div style={{ position: 'relative', marginLeft: 'auto', alignSelf: 'flex-start' }}>
-                        <button
-                          style={{ background: 'none', border: 'none', color: 'var(--muted)', cursor: 'pointer', fontSize: 18, padding: '2px 6px', lineHeight: '1', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1 }}
-                          onClick={(e) => { e.stopPropagation(); toggleMenu(p.id); }}
-                        >
-                          <span style={{ width: 3, height: 3, background: 'currentColor', borderRadius: '50%', display: 'block' }} />
-                          <span style={{ width: 3, height: 3, background: 'currentColor', borderRadius: '50%', display: 'block' }} />
-                          <span style={{ width: 3, height: 3, background: 'currentColor', borderRadius: '50%', display: 'block' }} />
-                        </button>
-                        {menuPost === p.id && (
-                          <div className="hold-menu" style={{ position: 'absolute', right: 0, top: '100%', transform: 'none', left: 'auto' }} onClick={(e) => e.stopPropagation()}>
-                            <button className="hold-menu-item" onClick={() => { setSwipedPost(p.id); setMenuPost(null); }}>Reply</button>
-                            {p.display_id === displayId && (
-                              <button className="hold-menu-item danger" onClick={() => {
-                                fetch('/api/delete-post', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ post_id: parseInt(p.id) }) });
-                                setPosts(prev => prev.filter(x => x.id !== p.id));
-                                setMenuPost(null);
-                              }}>Delete</button>
-                            )}
-                          </div>
-                        )}
-                      </div>
-
                       {/* Reply input */}
                       {swipedPost === p.id && (
                         <div className="reply-input-row" style={{ marginTop: 8 }}>
