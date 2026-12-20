@@ -20,7 +20,7 @@ export async function POST(request: Request) {
     const existing = await db.select().from(topics).where(eq(topics.name, cleanName)).limit(1);
     if (existing.length) return NextResponse.json({ ok: false, error: 'Box already exists' }, { status: 409 });
 
-    const passKeyHash = is_private && passkey
+    const passKeyHash = is_private && passkey && passkey.length >= 4
       ? createHmac('sha256', process.env.ID_SALT || 'salt').update(passkey).digest('hex')
       : null;
 

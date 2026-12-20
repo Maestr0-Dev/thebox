@@ -3,7 +3,7 @@
 
 /* Dark theme */
 [data-theme="dark"] {
-  --bg:#111318; --bg2:#16181f; --surface:#1c1e26;
+  --bg:#0a0a0f; --bg2:#0f0f14; --surface:#151520;
   --border:#282a33; --border2:#32343e;
   --text:#e8e9ed; --text2:#9a9baa; --muted:#5c5d6a;
   --blue:#6366f1; --blue-dim:rgba(99,102,241,0.12); --blue-glow:rgba(99,102,241,0.3);

@@ -91,7 +91,7 @@ export default function BoxPage() {
   const [postsLoading, setPostsLoading] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [subPanel, setSubPanel] = useState<string | null>(null);
-  const [theme, setTheme] = useState<'dark' | 'light'>('light');
+  const [theme, setTheme] = useState<'dark' | 'light'>(() => { try { return (localStorage.getItem('box_theme') as 'dark' | 'light') || 'light'; } catch { return 'light'; } });
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [postModalOpen, setPostModalOpen] = useState(false);
   const [pickerOpen, setPickerOpen] = useState(false);
@@ -164,6 +164,7 @@ export default function BoxPage() {
   // ── Theme ────────────────────────────────────────────────────────────────
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
+    localStorage.setItem('box_theme', theme);
   }, [theme]);
 
   // ── Lock body scroll when sidebar/modal is open ──────────────────────────
@@ -224,6 +225,10 @@ export default function BoxPage() {
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
   const [createdBoxData, setCreatedBoxData] = useState<any>(null);
   const [deletedBox, setDeletedBox] = useState<string | null>(null);
+  useEffect(() => {
+    const close = () => setMenuPost(null);
+    if (menuPost) { document.addEventListener('click', close); return () => document.removeEventListener('click', close); }
+  }, [menuPost]);
   const [favorites, setFavorites] = useState<string[]>([]);
   const [recentTopics, setRecentTopics] = useState<string[]>([]);
   const handleGoogleSignIn = async () => {
@@ -768,7 +773,7 @@ export default function BoxPage() {
         </header>
         <aside className="sidebar" />
         <main className="stream">
-          <div className="loading">LOADING THE BOX...</div>
+          <div className="loading"></div>
         </main>
       </div>
     );
@@ -1562,7 +1567,7 @@ export default function BoxPage() {
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
               <button className="ptopic-action-btn" style={{ padding: 10, fontSize: 11 }} onClick={() => {
                 const link = myBoxes.find(b => b.name === boxSettings)?.invite_token;
-                if (link) navigator.clipboard.writeText(window.location.origin + '/join/' + link.substring(0, 16));
+                if (link) navigator.clipboard.writeText(window.location.origin + '/join/' + boxSettings);
                 setBoxSettings(null);
               }}>
                 <i className="fa-solid fa-copy" /> Copy Invite Link
@@ -1623,10 +1628,10 @@ export default function BoxPage() {
               </div>
             </div>
             <div style={{ background: 'var(--bg)', border: '1px solid var(--border)', borderRadius: 10, padding: '10px 12px', marginBottom: 12, wordBreak: 'break-all', fontSize: 11, color: 'var(--blue)', fontFamily: 'monospace' }}>
-              {window.location.origin}/join/{createdBoxData.invite_token?.substring(0, 16)}
+              {window.location.origin}/join/{createdBoxData.name}
             </div>
             <button className="btn-primary" onClick={() => {
-              navigator.clipboard.writeText(window.location.origin + '/join/' + createdBoxData.invite_token?.substring(0, 16));
+              navigator.clipboard.writeText(window.location.origin + '/join/' + createdBoxData.name);
             }}>
               <i className="fa-solid fa-copy" /> COPY LINK
             </button>
