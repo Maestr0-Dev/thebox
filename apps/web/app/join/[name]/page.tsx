@@ -1,6 +1,7 @@
 export async function generateMetadata({ params }: { params: Promise<{ name: string }> }) {
   const { name } = await params;
-  const boxName = decodeURIComponent(name || '');
+  let boxName = decodeURIComponent(name || '');
+  try { const d = atob(boxName); boxName = d.split(':')[0]; } catch {}
   return {
     title: `Join #${boxName} on boxit`,
     description: `You're invited to join the conversation called "${boxName}".`,
@@ -15,7 +16,8 @@ export async function generateMetadata({ params }: { params: Promise<{ name: str
 
 export default async function JoinPage({ params }: { params: Promise<{ name: string }> }) {
   const { name } = await params;
-  const boxName = decodeURIComponent(name || '');
+  let boxName = decodeURIComponent(name || '');
+  try { const d = atob(boxName); boxName = d.split(':')[0]; } catch {}
 
   return (
     <div style={{

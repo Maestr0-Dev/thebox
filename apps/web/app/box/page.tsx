@@ -766,7 +766,7 @@ export default function BoxPage() {
       <div className="layout">
         <header>
           <div className="logo-block">
-            <img src={theme === "dark" ? "/logo-dark.png" : "/logo-light.png"} alt="boxit" style={{ height: 28, transition: "opacity .15s" }} />
+            <img src={theme === "dark" ? "/logo-dark.png" : "/logo-light.png"} alt="boxit" style={{ height: 28, transition: "all .15s" }} />
           </div>
           <div className="header-center" />
           <div className="header-right" />
@@ -790,7 +790,7 @@ export default function BoxPage() {
       {/* ── Header ── */}
       <header>
         <div className="logo-block">
-          <img src={theme === "dark" ? "/logo-dark.png" : "/logo-light.png"} alt="boxit" style={{ height: 28, transition: "opacity .15s" }} />
+          <img src={theme === "dark" ? "/logo-dark.png" : "/logo-light.png"} alt="boxit" style={{ height: 28, transition: "all .15s" }} />
         </div>
         <div className="header-center" />
         <div className="header-right">
@@ -1266,13 +1266,15 @@ export default function BoxPage() {
                         <span style={{ fontSize: 10, color: 'var(--muted)', marginLeft: 'auto' }}>{replies[p.id]?.length ?? p.reply_count ?? 0} replies</span>
                       </div>
 
-                      {/* 3-dot menu */}
-                      <div style={{ position: 'relative', marginLeft: 'auto' }}>
+                      {/* 3-dot vertical menu */}
+                      <div style={{ position: 'relative', marginLeft: 'auto', alignSelf: 'flex-start' }}>
                         <button
-                          style={{ background: 'none', border: 'none', color: 'var(--muted)', cursor: 'pointer', fontSize: 16, padding: '4px 8px' }}
+                          style={{ background: 'none', border: 'none', color: 'var(--muted)', cursor: 'pointer', fontSize: 18, padding: '2px 6px', lineHeight: '1', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1 }}
                           onClick={(e) => { e.stopPropagation(); toggleMenu(p.id); }}
                         >
-                          •••
+                          <span style={{ width: 3, height: 3, background: 'currentColor', borderRadius: '50%', display: 'block' }} />
+                          <span style={{ width: 3, height: 3, background: 'currentColor', borderRadius: '50%', display: 'block' }} />
+                          <span style={{ width: 3, height: 3, background: 'currentColor', borderRadius: '50%', display: 'block' }} />
                         </button>
                         {menuPost === p.id && (
                           <div className="hold-menu" style={{ position: 'absolute', right: 0, top: '100%', transform: 'none', left: 'auto' }} onClick={(e) => e.stopPropagation()}>
@@ -1566,8 +1568,7 @@ export default function BoxPage() {
             <div className="modal-title">#{boxSettings}</div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
               <button className="ptopic-action-btn" style={{ padding: 10, fontSize: 11 }} onClick={() => {
-                const link = myBoxes.find(b => b.name === boxSettings)?.invite_token;
-                if (link) navigator.clipboard.writeText(window.location.origin + '/join/' + boxSettings);
+                const token = btoa(boxSettings + ':' + Date.now()); navigator.clipboard.writeText(window.location.origin + '/join/' + token);
                 setBoxSettings(null);
               }}>
                 <i className="fa-solid fa-copy" /> Copy Invite Link
@@ -1631,7 +1632,7 @@ export default function BoxPage() {
               {window.location.origin}/join/{createdBoxData.name}
             </div>
             <button className="btn-primary" onClick={() => {
-              navigator.clipboard.writeText(window.location.origin + '/join/' + createdBoxData.name);
+              const token = btoa(createdBoxData.name + ':' + Date.now()); navigator.clipboard.writeText(window.location.origin + '/join/' + token);
             }}>
               <i className="fa-solid fa-copy" /> COPY LINK
             </button>
