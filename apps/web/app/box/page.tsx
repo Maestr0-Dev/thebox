@@ -215,10 +215,8 @@ export default function BoxPage() {
 
   const [signingIn, setSigningIn] = useState(false);
   const [installPrompt, setInstallPrompt] = useState<any>(null);
+  const [menuPost, setMenuPost] = useState<string | null>(null);
   const [swipedPost, setSwipedPost] = useState<string | null>(null);
-  const [holdMenuPost, setHoldMenuPost] = useState<string | null>(null);
-  const swipeStart = useRef<{ x: number; id: string } | null>(null);
-  const holdTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [favorites, setFavorites] = useState<string[]>([]);
   const [recentTopics, setRecentTopics] = useState<string[]>([]);
   const handleGoogleSignIn = async () => {
@@ -234,6 +232,24 @@ export default function BoxPage() {
   const openSidebar = () => setSidebarOpen(true);
 
   const navigateToTopic = (topic: string) => {
+    // Check if topic is private and requires access
+    const topicData = topics.find(t => t.name === topic);
+    const isActiveData = activeTopics.find(t => t.topic === topic);
+    const isPrivate = topicData?.is_private || isActiveData?.is_private || false;
+
+    if (isPrivate) {
+      // Logged-in users: check if already unlocked
+      if (isLoggedIn && unlockedBoxes.has(topic)) {
+        // Already unlocked, proceed
+      } else {
+        // Need access key
+        setUnlockBoxName(topic);
+        setUnlockBoxOpen(true);
+        setBoxError('');
+        return;
+      }
+    }
+
     setActiveTopic(topic);
     setView('box');
     setSubPanel(null);
@@ -333,7 +349,11 @@ export default function BoxPage() {
           setUnlockBoxName('');
           setUnlockBoxPasskey('');
           setUnlockedBoxes((prev) => new Set([...prev, json.data.name]));
-          navigateToTopic(json.data.name);
+          // Navigate directly to avoid state timing issue
+          setActiveTopic(json.data.name);
+          setView('box');
+          setSubPanel(null);
+          closeSidebar();
         } else {
           setBoxError(json.error || 'Incorrect access key.');
         }
@@ -1138,13 +1158,7 @@ export default function BoxPage() {
                 <article
                   id={`post-${p.id}`}
                   key={p.id}
-                  className={`post ${p.display_id === displayId ? 'is-mine' : ''} ${swipedPost === p.id ? 'swiped' : ''}`}
-                  onTouchStart={(e) => onTouchStart(e, p.id)}
-                  onTouchMove={(e) => onTouchMove(e, p.id)}
-                  onTouchEnd={onTouchEnd}
-                  onMouseDown={() => { holdTimer.current = setTimeout(() => setHoldMenuPost(p.id), 500); }}
-                  onMouseUp={() => { if (holdTimer.current) clearTimeout(holdTimer.current); }}
-                  onMouseLeave={() => { if (holdTimer.current) clearTimeout(holdTimer.current); }}
+                  className={`post ${p.display_id === displayId ? 'is-mine' : ''}`}
                 >
                   <div className="post-inner">
                     <div className={`post-avatar ${p.display_id === displayId ? 'mine' : ''}`}>
@@ -1166,21 +1180,29 @@ export default function BoxPage() {
                         <span style={{ fontSize: 10, color: 'var(--muted)', marginLeft: 'auto' }}>{replies[p.id]?.length ?? p.reply_count ?? 0} replies</span>
                       </div>
 
-                      {/* Hold menu */}
-                      {holdMenuPost === p.id && (
-                        <div className="hold-menu" onClick={() => setHoldMenuPost(null)}>
-                          {p.display_id === displayId && (
-                            <button className="hold-menu-item danger" onClick={() => {
-                              fetch('/api/delete-post', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ post_id: parseInt(p.id) }) });
-                              setPosts(prev => prev.filter(x => x.id !== p.id));
-                              setHoldMenuPost(null);
-                            }}>Delete</button>
-                          )}
-                          <button className="hold-menu-item" onClick={() => { setSwipedPost(p.id); setHoldMenuPost(null); }}>Reply</button>
-                        </div>
-                      )}
+                      {/* 3-dot menu */}
+                      <div style={{ position: 'relative', marginLeft: 'auto' }}>
+                        <button
+                          style={{ background: 'none', border: 'none', color: 'var(--muted)', cursor: 'pointer', fontSize: 16, padding: '4px 8px' }}
+                          onClick={(e) => { e.stopPropagation(); toggleMenu(p.id); }}
+                        >
+                          •••
+                        </button>
+                        {menuPost === p.id && (
+                          <div className="hold-menu" style={{ position: 'absolute', right: 0, top: '100%', transform: 'none', left: 'auto' }} onClick={(e) => e.stopPropagation()}>
+                            <button className="hold-menu-item" onClick={() => { setSwipedPost(p.id); setMenuPost(null); }}>Reply</button>
+                            {p.display_id === displayId && (
+                              <button className="hold-menu-item danger" onClick={() => {
+                                fetch('/api/delete-post', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ post_id: parseInt(p.id) }) });
+                                setPosts(prev => prev.filter(x => x.id !== p.id));
+                                setMenuPost(null);
+                              }}>Delete</button>
+                            )}
+                          </div>
+                        )}
+                      </div>
 
-                      {/* Swipe reply input */}
+                      {/* Reply input */}
                       {swipedPost === p.id && (
                         <div className="reply-input-row" style={{ marginTop: 8 }}>
                           <input
