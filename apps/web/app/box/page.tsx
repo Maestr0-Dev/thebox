@@ -223,6 +223,7 @@ export default function BoxPage() {
   const [swipedPost, setSwipedPost] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
   const [createdBoxData, setCreatedBoxData] = useState<any>(null);
+  const [deletedBox, setDeletedBox] = useState<string | null>(null);
   const [favorites, setFavorites] = useState<string[]>([]);
   const [recentTopics, setRecentTopics] = useState<string[]>([]);
   const handleGoogleSignIn = async () => {
@@ -238,9 +239,17 @@ export default function BoxPage() {
   const openSidebar = () => setSidebarOpen(true);
 
   const navigateToTopic = (topic: string) => {
-    // Check if topic is private and requires access
+    // Check if topic still exists
     const topicData = topics.find(t => t.name === topic);
     const isActiveData = activeTopics.find(t => t.topic === topic);
+    const exists = topicData || isActiveData;
+
+    if (!exists) {
+      // Topic was deleted
+      setDeletedBox(topic);
+      return;
+    }
+
     const isPrivate = topicData?.is_private || isActiveData?.is_private || false;
 
     if (isPrivate) {
@@ -309,7 +318,7 @@ export default function BoxPage() {
   useEffect(() => {
     if (activeTopic && activeTopic !== 'discovery') {
       setRecentTopics(prev => {
-        const next = [activeTopic, ...prev.filter(t => t !== activeTopic)].slice(0, 15);
+        const next = [activeTopic, ...prev.filter(t => t !== activeTopic)].slice(0, 4);
         localStorage.setItem('box_recent', JSON.stringify(next));
         return next;
       });
@@ -492,6 +501,9 @@ export default function BoxPage() {
         loadMyBoxes();
         loadTopics();
         loadActiveTopics();
+        // Remove from recent bar
+        setRecentTopics(prev => prev.filter(t => t !== name));
+        try { localStorage.setItem('box_recent', JSON.stringify(recentTopics.filter(t => t !== name))); } catch {}
         if (activeTopic === name) navigateToDiscovery();
       }
     } catch {}
@@ -1523,6 +1535,24 @@ export default function BoxPage() {
           </div>
         </div>
       )}
+      {/* ── Deleted Box Popup ── */}
+      {deletedBox && (
+        <div className="modal-bg open" onClick={() => setDeletedBox(null)}>
+          <div className="modal" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 360 }}>
+            <button className="modal-close" onClick={() => setDeletedBox(null)}>×</button>
+            <div className="modal-title" style={{ color: 'var(--danger)' }}>BOX DELETED</div>
+            <div style={{ fontSize: 12, color: 'var(--text2)', lineHeight: 1.8, marginBottom: 20 }}>
+              The box <strong>#{deletedBox}</strong> has been deleted and no one can post here anymore.
+            </div>
+            <button className="btn-primary" onClick={() => {
+              setRecentTopics(prev => prev.filter(t => t !== deletedBox));
+              setDeletedBox(null);
+              navigateToDiscovery();
+            }}>OK</button>
+          </div>
+        </div>
+      )}
+
       {/* ── Box Settings Modal ── */}
       {boxSettings && !confirmDelete && (
         <div className="modal-bg open" onClick={() => setBoxSettings(null)}>
