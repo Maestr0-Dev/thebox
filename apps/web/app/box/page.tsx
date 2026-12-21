@@ -141,6 +141,8 @@ export default function BoxPage() {
       .then((json) => {
         if (json.data?.authenticated) {
           setIsLoggedIn(true);
+          // Check policy acceptance
+          fetch('/api/policy-acceptance').then(r=>r.json()).then(p=>{if(p.data?.needsAcceptance)window.location.href='/auth/accept-policies';});
           setDisplayId(json.data.display_id || null);
           // Load permanent box access from DB
           fetch('/api/box-access').then(r => r.json()).then(b => {
