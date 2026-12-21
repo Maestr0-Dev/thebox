@@ -756,7 +756,12 @@ export default function BoxPage() {
       <div className="layout">
         <header>
           <div className="logo-block">
-            <img src={theme === "dark" ? "/logo-dark.png" : "/logo-light.png"} alt="boxit" style={{ height: 28, transition: "all .15s" }} />
+            <img
+              src={theme === 'dark' ? '/logo-dark.png' : '/logo-light.png'}
+              alt="boxit"
+              style={{ height: 28, transition: 'all .15s' }}
+              id="header-logo"
+            />
           </div>
           <div className="header-center" />
           <div className="header-right" />
