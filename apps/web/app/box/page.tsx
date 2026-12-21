@@ -1177,11 +1177,6 @@ export default function BoxPage() {
               <button className="btn-primary discovery-cta" onClick={() => requireAuth() && (setCreateBoxOpen(true), setBoxError(''))}>
                 <i className="fa-solid fa-plus" /> Create a Box
               </button>
-              {isLoggedIn && (
-                <button className="btn-sm discovery-cta-secondary" onClick={() => { setInviteUnlockOpen(true); setBoxError(''); }}>
-                  <i className="fa-solid fa-link" /> Join with Invite Link
-                </button>
-              )}
             </div>
 
             {/* Search */}
