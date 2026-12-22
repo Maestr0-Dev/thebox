@@ -19,6 +19,7 @@ export async function POST(request: Request) {
 
     // Ensure topic exists
     const existing = await db.select().from(topics).where(eq(topics.name, cleanTopic)).limit(1);
+    if (!existing.length) return NextResponse.json({ ok: false, error: 'This box does not exist or has been deleted.' }, { status: 404 });
     if (!existing.length) {
       await db.insert(topics).values({ name: cleanTopic, isPrivate: false, createdBy: session.user.id });
     }

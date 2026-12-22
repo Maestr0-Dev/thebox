@@ -148,6 +148,14 @@ export default function BoxPage() {
           fetch('/api/box-access').then(r => r.json()).then(b => {
             if (b.data?.length) setUnlockedBoxes(new Set(b.data));
           }).catch(() => {});
+          // Check for new announcements
+          fetch('/api/admin/content?action=announcements').then(r => r.json()).then(a => {
+            if (a.ok && a.data?.length) {
+              const latest = a.data[0];
+              const seen = localStorage.getItem('box_seen_announcement');
+              if (seen !== String(latest.id)) setAnnouncement(latest);
+            }
+          }).catch(() => {});
         }
         setIsLoading(false);
       })
@@ -227,6 +235,7 @@ export default function BoxPage() {
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
   const [createdBoxData, setCreatedBoxData] = useState<any>(null);
   const [deletedBox, setDeletedBox] = useState<string | null>(null);
+  const [announcement, setAnnouncement] = useState<any>(null);
   useEffect(() => {
     const close = () => setMenuPost(null);
     if (menuPost) { document.addEventListener('click', close); return () => document.removeEventListener('click', close); }
@@ -761,7 +770,7 @@ export default function BoxPage() {
             <img
               src={theme === 'dark' ? '/logo-dark.png' : '/logo-light.png'}
               alt="boxit"
-              style={{ height: 28, transition: 'all .15s' }}
+              style={{ height: 28, filter: 'hue-rotate(180deg) saturate(1.3)', transition: 'all .15s' }}
               id="header-logo"
             />
           </div>
@@ -1524,6 +1533,22 @@ export default function BoxPage() {
               setDeletedBox(null);
               navigateToDiscovery();
             }}>OK</button>
+          </div>
+        </div>
+      )}
+
+      {/* ── Announcement Popup ── */}
+      {announcement && (
+        <div className="modal-bg open" onClick={() => { localStorage.setItem('box_seen_announcement', String(announcement.id)); setAnnouncement(null); }}>
+          <div className="modal" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 420 }}>
+            <button className="modal-close" onClick={() => { localStorage.setItem('box_seen_announcement', String(announcement.id)); setAnnouncement(null); }}>×</button>
+            <div style={{ textAlign: 'center', marginBottom: 16 }}>
+              <div style={{ fontSize: 32, marginBottom: 8 }}>📢</div>
+              <div className="modal-title" style={{ marginBottom: 4 }}>{announcement.title}</div>
+              <span style={{ fontSize: 10, fontWeight: 700, padding: '2px 8px', background: 'var(--blue-dim)', color: 'var(--blue)', borderRadius: 8 }}>{announcement.category?.toUpperCase()}</span>
+            </div>
+            <div style={{ fontSize: 13, color: 'var(--text2)', lineHeight: 1.8, marginBottom: 20 }}>{announcement.content}</div>
+            <button className="btn-primary" onClick={() => { localStorage.setItem('box_seen_announcement', String(announcement.id)); setAnnouncement(null); }}>GOT IT</button>
           </div>
         </div>
       )}
