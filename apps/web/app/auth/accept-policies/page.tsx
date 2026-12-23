@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 
 export default function AcceptPoliciesPage() {
   const [policies, setPolicies] = useState<any[]>([]);
-  const [accepted, setAccepted] = useState<Record<string, boolean>>({});
+  const [agreed, setAgreed] = useState(false);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
 
@@ -30,53 +30,43 @@ export default function AcceptPoliciesPage() {
     window.location.href = '/box';
   };
 
-  const allChecked = policies.length > 0 && policies.every(p => accepted[p.type]);
-
   if (loading) return <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'Inter,sans-serif' }}>Loading...</div>;
 
   return (
     <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: 24, background: '#f8f9fb', fontFamily: "'Inter',sans-serif" }}>
-      <img src="/logo-light.png" alt="boxit" style={{ height: 40, marginBottom: 24 }} />
-      <div style={{ background: '#fff', border: '1px solid #e5e7eb', borderRadius: 20, padding: 32, maxWidth: 480, width: '100%' }}>
-        <h1 style={{ fontSize: 20, fontWeight: 800, marginBottom: 8 }}>Accept Our Policies</h1>
+      <img src="/logo-light.png" alt="boxit" style={{ height: 48, marginBottom: 32 }} />
+      <div style={{ background: '#fff', border: '1px solid #e5e7eb', borderRadius: 20, padding: 32, maxWidth: 440, width: '100%' }}>
+        <h1 style={{ fontSize: 22, fontWeight: 800, marginBottom: 8, color: '#111318' }}>Agree to our policies</h1>
         <p style={{ fontSize: 13, color: '#6b7280', marginBottom: 24, lineHeight: 1.7 }}>
-          Before continuing, please read and accept the following BoxIt policies.
+          Please review and agree to the following policies to continue.
         </p>
 
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginBottom: 24 }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginBottom: 24 }}>
           {policies.map(p => (
-            <div key={p.type} style={{ border: '1px solid #e5e7eb', borderRadius: 12, padding: 16 }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-                <div>
-                  <div style={{ fontWeight: 700, fontSize: 14 }}>{p.title || p.type.replace(/_/g, ' ')}</div>
-                  <div style={{ fontSize: 11, color: '#9ca3af' }}>Version {p.version}</div>
-                </div>
-                {p.file_path && (
-                  <a href={p.file_path} target="_blank" rel="noopener" style={{ fontSize: 11, color: '#6366f1', fontWeight: 600, textDecoration: 'none' }}>
-                    <i className="fa-solid fa-file-pdf" /> View PDF
-                  </a>
-                )}
-              </div>
-              <label style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer' }}>
-                <input
-                  type="checkbox"
-                  checked={!!accepted[p.type]}
-                  onChange={e => setAccepted(prev => ({ ...prev, [p.type]: e.target.checked }))}
-                  style={{ width: 16, height: 16, accentColor: '#6366f1' }}
-                />
-                <span style={{ fontSize: 12, color: '#4b5563' }}>I have read and accept the {p.title || p.type.replace(/_/g, ' ')}</span>
-              </label>
-            </div>
+            <a key={p.type} href={p.file_path || '#'} target="_blank" rel="noopener" style={{
+              display: 'flex', alignItems: 'center', gap: 10, padding: '12px 16px',
+              border: '1px solid #e5e7eb', borderRadius: 12, textDecoration: 'none',
+              color: '#6366f1', fontWeight: 600, fontSize: 14,
+            }}>
+              <i className="fa-solid fa-file-lines" />
+              <span style={{ flex: 1 }}>{p.title || p.type.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase())}</span>
+              <i className="fa-solid fa-arrow-up-right-from-square" style={{ fontSize: 11 }} />
+            </a>
           ))}
         </div>
 
+        <label style={{ display: 'flex', alignItems: 'center', gap: 10, cursor: 'pointer', marginBottom: 20, padding: '12px 16px', background: '#f8f9fb', borderRadius: 12 }}>
+          <input type="checkbox" checked={agreed} onChange={e => setAgreed(e.target.checked)} style={{ width: 18, height: 18, accentColor: '#6366f1' }} />
+          <span style={{ fontSize: 13, color: '#111318', fontWeight: 500 }}>I have read and agree to all the policies above</span>
+        </label>
+
         <button
           onClick={handleAccept}
-          disabled={!allChecked || submitting}
+          disabled={!agreed || submitting}
           style={{
-            width: '100%', padding: '14px', background: allChecked ? '#6366f1' : '#d1d5db',
+            width: '100%', padding: '14px', background: agreed ? '#6366f1' : '#d1d5db',
             color: '#fff', border: 'none', borderRadius: 14, fontSize: 14, fontWeight: 700,
-            cursor: allChecked ? 'pointer' : 'not-allowed',
+            cursor: agreed ? 'pointer' : 'not-allowed',
           }}
         >
           {submitting ? 'ACCEPTING...' : 'ACCEPT AND CONTINUE'}

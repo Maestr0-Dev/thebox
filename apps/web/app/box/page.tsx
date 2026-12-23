@@ -1188,6 +1188,11 @@ export default function BoxPage() {
               <button className="btn-primary discovery-cta" onClick={() => requireAuth() && (setCreateBoxOpen(true), setBoxError(''))}>
                 <i className="fa-solid fa-plus" /> Create a Box
               </button>
+              {installPrompt && (
+                <button className="btn-sm discovery-cta-secondary" onClick={() => { installPrompt.prompt(); installPrompt.userChoice.then(() => setInstallPrompt(null)); }}>
+                  <i className="fa-solid fa-download" /> Download App
+                </button>
+              )}
             </div>
 
             {/* Search */}

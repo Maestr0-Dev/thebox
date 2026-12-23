@@ -62,6 +62,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             }),
           }}
         />
+      <script async src="https://www.googletagmanager.com/gtag/js?id=G-RMPBFVK3BH"></script>
+        <script dangerouslySetInnerHTML={{__html:"window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-RMPBFVK3BH');"}} />
       </head>
       <body>{children}</body>
     </html>
