@@ -175,6 +175,8 @@ export default function BoxPage() {
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
     localStorage.setItem('box_theme', theme);
+    const logo = document.getElementById('header-logo') as HTMLImageElement;
+    if (logo) logo.src = theme === 'dark' ? '/logo-dark.png' : '/logo-light.png';
   }, [theme]);
 
   // ── Lock body scroll when sidebar/modal is open ──────────────────────────
@@ -770,7 +772,7 @@ export default function BoxPage() {
             <img
               src={theme === 'dark' ? '/logo-dark.png' : '/logo-light.png'}
               alt="boxit"
-              style={{ height: 28, filter: 'hue-rotate(180deg) saturate(1.3)', transition: 'all .15s' }}
+              style={{ height: 28, transition: 'all .15s' }}
               id="header-logo"
             />
           </div>
