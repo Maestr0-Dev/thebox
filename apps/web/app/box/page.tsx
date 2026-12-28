@@ -168,6 +168,10 @@ export default function BoxPage() {
       setActiveTopic(inviteTopic);
       setView('box');
       window.history.replaceState({}, '', '/box');
+      // Prompt guests for name
+      if (!localStorage.getItem('box_guest_name')) {
+        setShowNameModal(true);
+      }
     }
   }, []);
 
@@ -305,6 +309,10 @@ export default function BoxPage() {
     closeSidebar();
     setPickerOpen(false);
     setDiscoverSearch('');
+    // Prompt guests for name when entering a box
+    if (!isLoggedIn && !guestName) {
+      setShowNameModal(true);
+    }
   };
 
   const navigateToDiscovery = () => {
