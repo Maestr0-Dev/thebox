@@ -36,7 +36,8 @@ export const sessions = pgTable('sessions', {
   updatedAt: timestamp('updated_at').defaultNow(),
   ipAddress: text('ip_address'),
   userAgent: text('user_agent'),
-  userId: text('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  userId: text('user_id').references(() => users.id, { onDelete: 'cascade' }),
+  guestName: varchar('guest_name', { length: 50 }),
 }, (table) => ({
   userIdIdx: index('idx_sessions_user_id').on(table.userId),
 }));
@@ -46,7 +47,8 @@ export const accounts = pgTable('accounts', {
   id: text('id').primaryKey(),
   accountId: text('account_id').notNull(),
   providerId: text('provider_id').notNull(),
-  userId: text('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  userId: text('user_id').references(() => users.id, { onDelete: 'cascade' }),
+  guestName: varchar('guest_name', { length: 50 }),
   accessToken: text('access_token'),
   refreshToken: text('refresh_token'),
   idToken: text('id_token'),
@@ -88,7 +90,8 @@ export const topics = pgTable('topics', {
 // ── Posts ───────────────────────────────────────────────────────────────────
 export const posts = pgTable('posts', {
   id: integer('id').primaryKey().generatedAlwaysAsIdentity(),
-  userId: text('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  userId: text('user_id').references(() => users.id, { onDelete: 'cascade' }),
+  guestName: varchar('guest_name', { length: 50 }),
   parentId: integer('parent_id'),
   topic: varchar('topic', { length: 40 }).notNull().default('general'),
   content: text('content').notNull(),
@@ -108,7 +111,8 @@ export const posts = pgTable('posts', {
 
 // ── Interactions (Echo/Like) ───────────────────────────────────────────────
 export const interactions = pgTable('interactions', {
-  userId: text('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  userId: text('user_id').references(() => users.id, { onDelete: 'cascade' }),
+  guestName: varchar('guest_name', { length: 50 }),
   postId: integer('post_id').notNull().references(() => posts.id, { onDelete: 'cascade' }),
   interactionType: varchar('interaction_type', { length: 20 }).default('echo'),
   active: boolean('active').default(true),
@@ -119,7 +123,8 @@ export const interactions = pgTable('interactions', {
 
 // ── Post Reports ────────────────────────────────────────────────────────────
 export const postReports = pgTable('post_reports', {
-  userId: text('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  userId: text('user_id').references(() => users.id, { onDelete: 'cascade' }),
+  guestName: varchar('guest_name', { length: 50 }),
   postId: integer('post_id').notNull().references(() => posts.id, { onDelete: 'cascade' }),
   reportedAt: timestamp('reported_at').defaultNow(),
 }, (table) => ({
@@ -128,7 +133,8 @@ export const postReports = pgTable('post_reports', {
 
 // ── Hidden Posts ────────────────────────────────────────────────────────────
 export const hiddenPosts = pgTable('hidden_posts', {
-  userId: text('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  userId: text('user_id').references(() => users.id, { onDelete: 'cascade' }),
+  guestName: varchar('guest_name', { length: 50 }),
   postId: integer('post_id').notNull().references(() => posts.id, { onDelete: 'cascade' }),
   hiddenAt: timestamp('hidden_at').defaultNow(),
 }, (table) => ({
@@ -137,7 +143,8 @@ export const hiddenPosts = pgTable('hidden_posts', {
 
 // ── Linked Topics (Favorites/Bookmarks) ─────────────────────────────────────
 export const linkedTopics = pgTable('linked_topics', {
-  userId: text('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  userId: text('user_id').references(() => users.id, { onDelete: 'cascade' }),
+  guestName: varchar('guest_name', { length: 50 }),
   topic: varchar('topic', { length: 40 }).notNull(),
   lastSeenPostId: integer('last_seen_post_id').default(0),
   linkedAt: timestamp('linked_at').defaultNow(),

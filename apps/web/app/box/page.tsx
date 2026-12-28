@@ -238,6 +238,9 @@ export default function BoxPage() {
   const [createdBoxData, setCreatedBoxData] = useState<any>(null);
   const [deletedBox, setDeletedBox] = useState<string | null>(null);
   const [announcement, setAnnouncement] = useState<any>(null);
+  const [guestName, setGuestName] = useState<string>(typeof window !== 'undefined' ? localStorage.getItem('box_guest_name') || '' : '');
+  const [guestNameInput, setGuestNameInput] = useState('');
+  const [showNameModal, setShowNameModal] = useState(false);
   useEffect(() => {
     const close = () => setMenuPost(null);
     if (menuPost) { document.addEventListener('click', close); return () => document.removeEventListener('click', close); }
@@ -556,7 +559,7 @@ export default function BoxPage() {
   // ── Submit post (non-blocking, optimistic) ───────────────────────────────
   const handleSubmitPost = () => {
     if (!postContent.trim()) return;
-    if (!isLoggedIn) { setPostModalOpen(false); setAuthModalOpen(true); return; }
+    if (!isLoggedIn && !guestName) { setPostModalOpen(false); setShowNameModal(true); return; }
 
     const content = postContent.trim();
     const topic = activeTopic && activeTopic !== 'discovery' ? activeTopic : 'general';
@@ -567,7 +570,7 @@ export default function BoxPage() {
 
     const optimisticPost: Post = {
       id: `temp-${Date.now()}`,
-      display_id: displayId ?? 'BOX-??????????',
+      display_id: isLoggedIn ? (displayId ?? 'Anonymous') : guestName,
       topic,
       content,
       media_type: 'none',
@@ -582,7 +585,7 @@ export default function BoxPage() {
     fetch('/api/posts', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ topic, content, ttl: 0, parent_id: null }),
+      body: JSON.stringify({ topic, content, ttl: 0, parent_id: null, guest_name: isLoggedIn ? undefined : guestName }),
     })
       .then((res) => res.json())
       .then((json) => {
@@ -632,7 +635,7 @@ export default function BoxPage() {
 
   // ── Echo toggle ──────────────────────────────────────────────────────────
   const toggleEcho = (postId: string) => {
-    if (!isLoggedIn) { setAuthModalOpen(true); return; }
+    if (!isLoggedIn && !guestName) { setShowNameModal(true); return; }
 
     const wasEchoed = echoedPosts.has(postId);
     // Optimistic toggle
@@ -716,7 +719,7 @@ export default function BoxPage() {
 
   const handleSubmitReply = (postId: string) => {
     if (!replyText.trim()) return;
-    if (!isLoggedIn) { setAuthModalOpen(true); return; }
+    if (!isLoggedIn && !guestName) { setShowNameModal(true); return; }
 
     const content = replyText.trim();
     setReplyText('');
@@ -724,7 +727,7 @@ export default function BoxPage() {
     // Optimistic reply
     const optimisticReply: Reply = {
       id: `temp-${Date.now()}`,
-      display_id: displayId ?? 'BOX-??????????',
+      display_id: isLoggedIn ? (displayId ?? 'Anonymous') : guestName,
       content,
       created_at: new Date().toISOString(),
     };
@@ -1540,6 +1543,47 @@ export default function BoxPage() {
               setDeletedBox(null);
               navigateToDiscovery();
             }}>OK</button>
+          </div>
+        </div>
+      )}
+
+      {/* ── Guest Name Modal ── */}
+      {showNameModal && (
+        <div className="modal-bg open">
+          <div className="modal" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 380 }}>
+            <div className="modal-title">ENTER YOUR NAME</div>
+            <div style={{ fontSize: 12, color: 'var(--text2)', marginBottom: 16, lineHeight: 1.7 }}>
+              Choose any name — real or fake. This will identify your messages in this conversation.
+            </div>
+            <input
+              className="finput"
+              value={guestNameInput}
+              onChange={(e) => setGuestNameInput(e.target.value)}
+              placeholder="Your display name…"
+              maxLength={30}
+              autoFocus
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && guestNameInput.trim()) {
+                  setGuestName(guestNameInput.trim());
+                  localStorage.setItem('box_guest_name', guestNameInput.trim());
+                  setShowNameModal(false);
+                  setGuestNameInput('');
+                }
+              }}
+            />
+            <button
+              className="btn-primary"
+              disabled={!guestNameInput.trim()}
+              onClick={() => {
+                setGuestName(guestNameInput.trim());
+                localStorage.setItem('box_guest_name', guestNameInput.trim());
+                setShowNameModal(false);
+                setGuestNameInput('');
+              }}
+              style={{ marginTop: 12 }}
+            >
+              JOIN
+            </button>
           </div>
         </div>
       )}

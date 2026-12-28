@@ -18,6 +18,7 @@ export async function GET(request: Request) {
       .select({
         id: posts.id,
         display_id: users.displayId,
+        guest_name: posts.guestName,
         topic: posts.topic,
         content: posts.content,
         media_path: posts.mediaPath,
