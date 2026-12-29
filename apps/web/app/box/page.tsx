@@ -165,13 +165,23 @@ export default function BoxPage() {
     const params = new URLSearchParams(window.location.search);
     const inviteTopic = params.get('topic');
     if (inviteTopic) {
-      setActiveTopic(inviteTopic);
-      setView('box');
       window.history.replaceState({}, '', '/box');
-      // Prompt guests for name
-      if (!localStorage.getItem('box_guest_name')) {
-        setShowNameModal(true);
-      }
+      // Verify box exists before navigating
+      fetch(`/api/get-topics?q=${encodeURIComponent(inviteTopic)}`)
+        .then(r => r.json())
+        .then(json => {
+          const exists = json.ok && (json.data || []).some((t: any) => t.name === inviteTopic);
+          if (!exists) {
+            setDeletedBox(inviteTopic);
+          } else {
+            setActiveTopic(inviteTopic);
+            setView('box');
+            if (!localStorage.getItem('box_guest_name')) {
+              setShowNameModal(true);
+            }
+          }
+        })
+        .catch(() => setDeletedBox(inviteTopic));
     }
   }, []);
 
@@ -264,55 +274,67 @@ export default function BoxPage() {
   const openSidebar = () => setSidebarOpen(true);
 
   const navigateToTopic = (topic: string) => {
-    // Check if topic is private and requires access
-    const topicData = topics.find(t => t.name === topic);
-    const isActiveData = activeTopics.find(t => t.topic === topic);
-    const isPrivate = topicData?.is_private || isActiveData?.is_private || false;
+    // Verify box exists on server — never create from a missing reference
+    fetch(`/api/get-topics?q=${encodeURIComponent(topic)}`)
+      .then(r => r.json())
+      .then(json => {
+        const exists = json.ok && (json.data || []).some((t: any) => t.name === topic);
+        if (!exists) {
+          setDeletedBox(topic);
+          return;
+        }
 
-    if (isPrivate) {
-      if (isLoggedIn && unlockedBoxes.has(topic)) {
-        // Already unlocked
-      } else if (isLoggedIn) {
-        fetch('/api/box-access')
-          .then(r => r.json())
-          .then(json => {
-            const hasAccess = (json.data || []).includes(topic);
-            if (hasAccess) {
-              setUnlockedBoxes(prev => new Set([...prev, topic]));
-              setActiveTopic(topic);
-              setView('box');
-              setSubPanel(null);
-              closeSidebar();
-            } else {
-              setUnlockBoxName(topic);
-              setUnlockBoxOpen(true);
-              setBoxError('');
-            }
-          })
-          .catch(() => {
+        const topicData = (json.data || []).find((t: any) => t.name === topic);
+        const isPrivate = topicData?.is_private || false;
+
+        if (isPrivate) {
+          if (isLoggedIn && unlockedBoxes.has(topic)) {
+            // Already unlocked
+          } else if (isLoggedIn) {
+            fetch('/api/box-access')
+              .then(r => r.json())
+              .then(json2 => {
+                const hasAccess = (json2.data || []).includes(topic);
+                if (hasAccess) {
+                  setUnlockedBoxes(prev => new Set([...prev, topic]));
+                  setActiveTopic(topic);
+                  setView('box');
+                  setSubPanel(null);
+                  closeSidebar();
+                } else {
+                  setUnlockBoxName(topic);
+                  setUnlockBoxOpen(true);
+                  setBoxError('');
+                }
+              })
+              .catch(() => {
+                setUnlockBoxName(topic);
+                setUnlockBoxOpen(true);
+                setBoxError('');
+              });
+            return;
+          } else {
             setUnlockBoxName(topic);
             setUnlockBoxOpen(true);
             setBoxError('');
-          });
-        return;
-      } else {
-        setUnlockBoxName(topic);
-        setUnlockBoxOpen(true);
-        setBoxError('');
-        return;
-      }
-    }
+            return;
+          }
+        }
 
-    setActiveTopic(topic);
-    setView('box');
-    setSubPanel(null);
-    closeSidebar();
-    setPickerOpen(false);
-    setDiscoverSearch('');
-    // Prompt guests for name when entering a box
-    if (!isLoggedIn && !guestName) {
-      setShowNameModal(true);
-    }
+        setActiveTopic(topic);
+        setView('box');
+        setSubPanel(null);
+        closeSidebar();
+        setPickerOpen(false);
+        setDiscoverSearch('');
+        if (!isLoggedIn && !guestName) {
+          setShowNameModal(true);
+        }
+      })
+      .catch(() => {
+        // Network error — show unavailable
+        setDeletedBox(topic);
+      });
   };
 
   const navigateToDiscovery = () => {
@@ -551,12 +573,12 @@ export default function BoxPage() {
 
   // ── Auth gate ─────────────────────────────────────────────────────────────
   const requireAuth = useCallback(() => {
-    if (!isLoggedIn) {
-      setAuthModalOpen(true);
+    if (!isLoggedIn && !guestName) {
+      setShowNameModal(true);
       return false;
     }
     return true;
-  }, [isLoggedIn]);
+  }, [isLoggedIn, guestName]);
 
   // Load boxes when My Boxes panel opens
   useEffect(() => {
@@ -748,7 +770,7 @@ export default function BoxPage() {
     fetch('/api/posts', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ topic: 'general', content, ttl: 0, parent_id: parseInt(postId) }),
+      body: JSON.stringify({ topic: 'general', content, ttl: 0, parent_id: parseInt(postId), guest_name: isLoggedIn ? undefined : guestName }),
     })
       .then((res) => res.json())
       .then((json) => {
@@ -1359,7 +1381,7 @@ export default function BoxPage() {
 
       {/* ── FABs ── */}
       {!showDiscovery && (
-        <button id="fab" onClick={() => requireAuth() && setPostModalOpen(true)} title="New Post">+</button>
+        <button id="fab" onClick={() => setPostModalOpen(true)} title="New Post">+</button>
       )}
       
 
