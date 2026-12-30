@@ -252,22 +252,23 @@ export default function BoxPage() {
   const [createdBoxData, setCreatedBoxData] = useState<any>(null);
   const [deletedBox, setDeletedBox] = useState<string | null>(null);
   const [announcement, setAnnouncement] = useState<any>(null);
-  const [guestName, setGuestName] = useState<string>(typeof window !== 'undefined' ? localStorage.getItem('box_guest_name') || '' : '');
+  const [guestName, setGuestName] = useState<string>('');
   const [guestNameInput, setGuestNameInput] = useState('');
   const [showNameModal, setShowNameModal] = useState(false);
+  useEffect(() => {
+    const saved = localStorage.getItem('box_guest_name');
+    if (saved) setGuestName(saved);
+  }, []);
   useEffect(() => {
     const close = () => setMenuPost(null);
     if (menuPost) { document.addEventListener('click', close); return () => document.removeEventListener('click', close); }
   }, [menuPost]);
   const [favorites, setFavorites] = useState<string[]>([]);
   const [recentTopics, setRecentTopics] = useState<string[]>([]);
-  const handleGoogleSignIn = async () => {
+  const handleGoogleSignIn = () => {
     if (signingIn) return;
     setSigningIn(true);
-    try {
-      const { authClient } = await import('@/lib/auth-client');
-      await authClient.signIn.social({ provider: 'google', callbackURL: '/box' });
-    } catch { setSigningIn(false); }
+    window.location.href = '/api/auth/sign-in/social?provider=google&callbackURL=/box';
   };
 
   const closeSidebar = () => setSidebarOpen(false);
@@ -1409,7 +1410,7 @@ export default function BoxPage() {
           <div className="modal" onClick={(e) => e.stopPropagation()}>
             <button className="modal-close" onClick={() => setPostModalOpen(false)}>×</button>
             <div className="modal-title">SEND</div>
-            {!isLoggedIn ? (
+            {!isLoggedIn && !guestName ? (
               <div>
                 <p style={{ fontSize: 12, color: 'var(--text2)', marginBottom: 16 }}>
                   You need to identify yourself before posting.
