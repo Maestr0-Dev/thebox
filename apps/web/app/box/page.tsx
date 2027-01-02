@@ -1471,7 +1471,7 @@ export default function BoxPage() {
         </div>
       )}
       {/* ── Create Box Modal ── */}
-      {createBoxOpen && (
+      {createBoxOpen && isLoggedIn && (
         <div className="modal-bg open" onClick={() => setCreateBoxOpen(false)}>
           <div className="modal" onClick={(e) => e.stopPropagation()}>
             <button className="modal-close" onClick={() => setCreateBoxOpen(false)}>×</button>
