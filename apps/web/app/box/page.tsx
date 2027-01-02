@@ -265,10 +265,22 @@ export default function BoxPage() {
   }, [menuPost]);
   const [favorites, setFavorites] = useState<string[]>([]);
   const [recentTopics, setRecentTopics] = useState<string[]>([]);
-  const handleGoogleSignIn = () => {
+  const handleGoogleSignIn = async () => {
     if (signingIn) return;
     setSigningIn(true);
-    window.location.href = '/api/auth/sign-in/social?provider=google&callbackURL=/box';
+    try {
+      const { authClient } = await import('@/lib/auth-client');
+      const result = await authClient.signIn.social({
+        provider: 'google',
+        callbackURL: '/box',
+      });
+      if (result?.data?.url) {
+        window.location.href = result.data.url;
+      }
+    } catch (e) {
+      console.error('Google sign-in error:', e);
+      setSigningIn(false);
+    }
   };
 
   const closeSidebar = () => setSidebarOpen(false);
